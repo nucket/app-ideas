@@ -1774,10 +1774,17 @@ function nextTurn() {
 // ============================================================
 //  MODAL SYSTEM
 // ============================================================
+let _modalActions = [];
+
+function _runModalAction(idx) {
+  if (_modalActions[idx]) _modalActions[idx]();
+}
+
 function showModal({ type, title, desc, details, actions, badge, badgeLabel, customContent }) {
   const overlay = document.getElementById('modal-overlay');
   const card = document.getElementById('modal-card');
 
+  _modalActions = [];
   card.className = `modal-card type-${type}`;
 
   let html = '';
@@ -1797,8 +1804,9 @@ function showModal({ type, title, desc, details, actions, badge, badgeLabel, cus
 
   if (actions && actions.length > 0) {
     html += `<div class="modal-actions">`;
-    actions.forEach(a => {
-      html += `<button class="btn ${a.style}" ${a.disabled?'disabled':''} onclick="(${a.fn.toString()})()">${a.label}</button>`;
+    actions.forEach((a, idx) => {
+      _modalActions[idx] = a.fn;
+      html += `<button class="btn ${a.style}" ${a.disabled ? 'disabled' : ''} onclick="_runModalAction(${idx})">${a.label}</button>`;
     });
     html += `</div>`;
   }
