@@ -1,0 +1,1954 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Flujo de Efectivo - El Juego de la Libertad Financiera</title>
+<style>
+:root {
+  --green: #27ae60;
+  --dark-green: #1e8449;
+  --red: #e74c3c;
+  --blue: #2980b9;
+  --gold: #f39c12;
+  --dark: #1a1a2e;
+  --card-bg: #16213e;
+  --panel-bg: #0f3460;
+  --text: #eaeaea;
+  --text-muted: #95a5a6;
+  --border: #2c3e50;
+  --success: #2ecc71;
+  --danger: #e74c3c;
+  --warning: #f1c40f;
+  --purple: #9b59b6;
+  --teal: #1abc9c;
+}
+* { box-sizing: border-box; margin: 0; padding: 0; }
+body {
+  font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+  background: var(--dark);
+  color: var(--text);
+  min-height: 100vh;
+  overflow-x: hidden;
+}
+
+/* ---- SCREENS ---- */
+.screen { display: none; min-height: 100vh; }
+.screen.active { display: flex; flex-direction: column; }
+
+/* ---- WELCOME ---- */
+#screen-welcome {
+  align-items: center;
+  justify-content: center;
+  background: radial-gradient(ellipse at center, #1a1a3e 0%, #0a0a1a 100%);
+  text-align: center;
+  padding: 2rem;
+}
+.logo-title {
+  font-size: clamp(2rem, 6vw, 4rem);
+  font-weight: 900;
+  background: linear-gradient(135deg, #f39c12, #e74c3c, #9b59b6);
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  background-clip: text;
+  margin-bottom: .5rem;
+}
+.logo-subtitle { font-size: 1.2rem; color: var(--text-muted); margin-bottom: 2rem; }
+.coin-icon { font-size: 4rem; margin-bottom: 1rem; animation: spin 8s linear infinite; }
+@keyframes spin { 100% { transform: rotateY(360deg); } }
+.welcome-desc {
+  max-width: 600px;
+  color: var(--text-muted);
+  margin-bottom: 2.5rem;
+  line-height: 1.6;
+}
+.btn {
+  padding: .8rem 2rem; border: none; border-radius: 8px; cursor: pointer;
+  font-size: 1rem; font-weight: 700; transition: all .2s; letter-spacing: .5px;
+}
+.btn-primary { background: linear-gradient(135deg, #f39c12, #e67e22); color: #fff; }
+.btn-primary:hover { transform: translateY(-2px); box-shadow: 0 6px 20px rgba(243,156,18,.4); }
+.btn-secondary { background: var(--panel-bg); color: var(--text); border: 1px solid var(--border); }
+.btn-secondary:hover { background: var(--border); }
+.btn-green { background: linear-gradient(135deg, #27ae60, #1e8449); color: #fff; }
+.btn-green:hover { transform: translateY(-2px); box-shadow: 0 6px 20px rgba(39,174,96,.4); }
+.btn-red { background: linear-gradient(135deg, #e74c3c, #c0392b); color: #fff; }
+.btn-red:hover { transform: translateY(-2px); box-shadow: 0 6px 20px rgba(231,76,60,.4); }
+.btn-sm { padding: .5rem 1rem; font-size: .85rem; }
+.btn:disabled { opacity: .5; cursor: not-allowed; transform: none !important; }
+
+/* ---- SETUP ---- */
+#screen-setup {
+  padding: 2rem;
+  background: var(--dark);
+  align-items: center;
+}
+.setup-container { max-width: 900px; width: 100%; }
+.setup-title { font-size: 1.8rem; font-weight: 700; color: var(--gold); margin-bottom: 2rem; text-align: center; }
+.player-count-selector { display: flex; gap: 1rem; justify-content: center; margin-bottom: 2rem; }
+.player-count-btn {
+  width: 60px; height: 60px; border-radius: 50%; border: 2px solid var(--border);
+  background: var(--card-bg); color: var(--text); font-size: 1.5rem; font-weight: 700;
+  cursor: pointer; transition: all .2s;
+}
+.player-count-btn.active {
+  border-color: var(--gold); background: var(--panel-bg);
+  box-shadow: 0 0 15px rgba(243,156,18,.3);
+}
+.players-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(200px, 1fr)); gap: 1rem; margin-bottom: 2rem; }
+.player-setup-card {
+  background: var(--card-bg);
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  padding: 1.2rem;
+}
+.player-setup-card h3 { margin-bottom: .8rem; color: var(--gold); }
+.player-setup-card input, .player-setup-card select {
+  width: 100%; padding: .6rem; border-radius: 6px;
+  border: 1px solid var(--border); background: var(--dark);
+  color: var(--text); font-size: .9rem; margin-bottom: .6rem;
+}
+.profession-info { font-size: .75rem; color: var(--text-muted); margin-top: .3rem; line-height: 1.4; }
+.player-color-dot {
+  display: inline-block; width: 14px; height: 14px; border-radius: 50%; margin-right: 6px;
+}
+
+/* ---- MAIN GAME ---- */
+#screen-game {
+  flex-direction: column;
+  padding: 0;
+  background: #0d1117;
+}
+.game-header {
+  display: flex; align-items: center; gap: 1rem; padding: .8rem 1rem;
+  background: var(--card-bg); border-bottom: 1px solid var(--border);
+  flex-wrap: wrap;
+}
+.game-header h1 { font-size: 1.2rem; color: var(--gold); flex-shrink: 0; }
+.turn-indicator {
+  display: flex; align-items: center; gap: .5rem;
+  background: var(--panel-bg); padding: .4rem .8rem; border-radius: 20px;
+  font-size: .9rem;
+}
+.header-actions { margin-left: auto; display: flex; gap: .5rem; }
+
+.game-layout {
+  display: grid;
+  grid-template-columns: 260px 1fr 300px;
+  gap: 0;
+  flex: 1;
+  min-height: 0;
+  overflow: hidden;
+}
+@media (max-width: 1100px) {
+  .game-layout { grid-template-columns: 1fr; }
+  .sidebar-left, .sidebar-right { display: none; }
+  .sidebar-left.mobile-visible, .sidebar-right.mobile-visible { display: block; }
+}
+
+/* ---- SIDEBAR LEFT: Players ---- */
+.sidebar-left {
+  background: var(--card-bg);
+  border-right: 1px solid var(--border);
+  overflow-y: auto;
+  padding: 1rem;
+}
+.player-card {
+  border-radius: 10px;
+  border: 2px solid transparent;
+  padding: 1rem;
+  margin-bottom: 1rem;
+  background: var(--dark);
+  transition: all .2s;
+}
+.player-card.active-player { border-color: var(--gold); }
+.player-card.bankrupt { opacity: .5; }
+.player-card-header {
+  display: flex; align-items: center; gap: .5rem; margin-bottom: .6rem;
+}
+.player-avatar {
+  width: 36px; height: 36px; border-radius: 50%;
+  display: flex; align-items: center; justify-content: center;
+  font-weight: 700; font-size: 1rem; flex-shrink: 0;
+}
+.player-name { font-weight: 700; font-size: .95rem; }
+.player-profession { font-size: .75rem; color: var(--text-muted); }
+.stat-row { display: flex; justify-content: space-between; font-size: .8rem; margin-top: .3rem; }
+.stat-label { color: var(--text-muted); }
+.stat-value { font-weight: 700; }
+.stat-value.positive { color: var(--success); }
+.stat-value.negative { color: var(--danger); }
+.stat-value.gold { color: var(--gold); }
+.freedom-bar-wrap { margin-top: .5rem; }
+.freedom-bar-bg {
+  height: 6px; background: var(--border); border-radius: 3px; overflow: hidden;
+}
+.freedom-bar-fill { height: 100%; border-radius: 3px; transition: width .5s; background: linear-gradient(90deg, #27ae60, #f39c12); }
+.freedom-label { font-size: .7rem; color: var(--text-muted); margin-top: .2rem; }
+
+/* ---- BOARD ---- */
+.board-area {
+  overflow-y: auto;
+  padding: 1rem;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 1rem;
+}
+.board-container {
+  position: relative;
+  width: min(620px, 100%);
+}
+.board-svg-wrap {
+  width: 100%;
+  aspect-ratio: 1;
+  position: relative;
+}
+.board-svg-wrap svg { width: 100%; height: 100%; }
+
+/* Space labels in SVG handled inline */
+
+/* ---- ACTION PANEL ---- */
+.action-panel {
+  background: var(--card-bg);
+  border-top: 1px solid var(--border);
+  padding: 1rem;
+  width: min(620px, 100%);
+}
+.action-title { font-size: 1rem; font-weight: 700; color: var(--gold); margin-bottom: .8rem; }
+.action-buttons { display: flex; flex-wrap: wrap; gap: .5rem; }
+.dice-display {
+  display: flex; align-items: center; gap: 1rem; margin-bottom: .8rem;
+}
+.die {
+  width: 50px; height: 50px; background: #fff; border-radius: 8px;
+  display: flex; align-items: center; justify-content: center;
+  font-size: 1.8rem; color: #222; box-shadow: 2px 2px 8px rgba(0,0,0,.4);
+  transition: transform .3s;
+}
+.die.rolling { animation: rollDie .4s ease-in-out; }
+@keyframes rollDie {
+  0%,100% { transform: rotate(0deg); }
+  25% { transform: rotate(-20deg) scale(1.1); }
+  75% { transform: rotate(20deg) scale(1.1); }
+}
+.dice-total { font-size: 1.4rem; font-weight: 700; color: var(--gold); }
+
+/* ---- SIDEBAR RIGHT: Log + Financials ---- */
+.sidebar-right {
+  background: var(--card-bg);
+  border-left: 1px solid var(--border);
+  overflow-y: auto;
+  padding: 1rem;
+  font-size: .85rem;
+}
+.tab-nav { display: flex; gap: .3rem; margin-bottom: 1rem; }
+.tab-btn {
+  padding: .4rem .8rem; border: 1px solid var(--border); background: transparent;
+  color: var(--text-muted); border-radius: 6px; cursor: pointer; font-size: .8rem; transition: all .2s;
+}
+.tab-btn.active { background: var(--panel-bg); color: var(--text); border-color: var(--blue); }
+.tab-content { display: none; }
+.tab-content.active { display: block; }
+.log-entry {
+  padding: .4rem .6rem; border-left: 3px solid var(--border);
+  margin-bottom: .4rem; border-radius: 0 4px 4px 0;
+  font-size: .8rem; line-height: 1.4;
+}
+.log-entry.type-income { border-color: var(--success); background: rgba(46,204,113,.05); }
+.log-entry.type-expense { border-color: var(--danger); background: rgba(231,76,60,.05); }
+.log-entry.type-deal { border-color: var(--blue); background: rgba(41,128,185,.05); }
+.log-entry.type-event { border-color: var(--gold); background: rgba(243,156,18,.05); }
+.log-entry.type-move { border-color: var(--text-muted); }
+.log-entry.type-win { border-color: #f1c40f; background: rgba(241,196,15,.1); font-weight: 700; }
+.log-timestamp { font-size: .7rem; color: var(--text-muted); }
+
+.financial-section { margin-bottom: 1rem; }
+.financial-section h4 { font-size: .85rem; font-weight: 700; color: var(--gold); margin-bottom: .5rem; border-bottom: 1px solid var(--border); padding-bottom: .3rem; }
+.fin-row { display: flex; justify-content: space-between; padding: .25rem 0; font-size: .8rem; }
+.fin-row .fin-label { color: var(--text-muted); }
+.fin-row .fin-value { font-weight: 600; }
+.fin-row.total .fin-label { color: var(--text); font-weight: 700; }
+.fin-row.total .fin-value { font-weight: 700; }
+.assets-list, .liabilities-list { font-size: .78rem; }
+.asset-item {
+  display: flex; justify-content: space-between;
+  padding: .2rem .4rem; margin-bottom: .2rem;
+  background: rgba(39,174,96,.1); border-radius: 4px;
+}
+.liability-item {
+  display: flex; justify-content: space-between;
+  padding: .2rem .4rem; margin-bottom: .2rem;
+  background: rgba(231,76,60,.1); border-radius: 4px;
+}
+
+/* ---- CARD MODAL ---- */
+.modal-overlay {
+  position: fixed; inset: 0;
+  background: rgba(0,0,0,.8);
+  display: flex; align-items: center; justify-content: center;
+  z-index: 1000; padding: 1rem;
+  backdrop-filter: blur(4px);
+}
+.modal-overlay.hidden { display: none; }
+.modal-card {
+  background: var(--card-bg);
+  border-radius: 16px;
+  padding: 2rem;
+  max-width: 480px;
+  width: 100%;
+  border: 2px solid var(--border);
+  position: relative;
+  max-height: 90vh;
+  overflow-y: auto;
+}
+.modal-card.type-small-deal { border-color: var(--blue); }
+.modal-card.type-big-deal { border-color: var(--gold); }
+.modal-card.type-doodad { border-color: var(--red); }
+.modal-card.type-market { border-color: var(--teal); }
+.modal-card.type-baby { border-color: var(--purple); }
+.modal-card.type-charity { border-color: var(--green); }
+.modal-card.type-event { border-color: var(--warning); }
+.modal-card.type-win { border-color: var(--gold); background: linear-gradient(135deg, #1a1a2e, #1e2d1e); }
+.card-type-badge {
+  display: inline-block; padding: .3rem .8rem; border-radius: 20px;
+  font-size: .75rem; font-weight: 700; text-transform: uppercase; letter-spacing: 1px;
+  margin-bottom: 1rem;
+}
+.badge-small-deal { background: rgba(41,128,185,.3); color: #74b9ff; border: 1px solid var(--blue); }
+.badge-big-deal { background: rgba(243,156,18,.2); color: var(--gold); border: 1px solid var(--gold); }
+.badge-doodad { background: rgba(231,76,60,.2); color: #ff7675; border: 1px solid var(--red); }
+.badge-market { background: rgba(26,188,156,.2); color: var(--teal); border: 1px solid var(--teal); }
+.badge-baby { background: rgba(155,89,182,.2); color: #a29bfe; border: 1px solid var(--purple); }
+.badge-event { background: rgba(241,196,15,.2); color: var(--warning); border: 1px solid var(--warning); }
+.modal-card h2 { font-size: 1.4rem; margin-bottom: .5rem; }
+.modal-card .card-desc { color: var(--text-muted); margin-bottom: 1.2rem; line-height: 1.6; font-size: .9rem; }
+.card-details { background: var(--dark); border-radius: 8px; padding: 1rem; margin-bottom: 1.2rem; }
+.card-detail-row { display: flex; justify-content: space-between; padding: .3rem 0; font-size: .9rem; border-bottom: 1px solid var(--border); }
+.card-detail-row:last-child { border-bottom: none; }
+.card-detail-label { color: var(--text-muted); }
+.card-detail-value { font-weight: 700; }
+.modal-actions { display: flex; gap: .8rem; flex-wrap: wrap; }
+
+/* ---- TOAST ---- */
+.toast-container { position: fixed; top: 1rem; right: 1rem; z-index: 2000; display: flex; flex-direction: column; gap: .5rem; }
+.toast {
+  padding: .8rem 1.2rem; border-radius: 8px; font-size: .9rem; font-weight: 600;
+  max-width: 320px; animation: slideIn .3s ease-out;
+  box-shadow: 0 4px 15px rgba(0,0,0,.3);
+}
+@keyframes slideIn { from { transform: translateX(100%); opacity: 0; } to { transform: none; opacity: 1; } }
+.toast.success { background: #1e3a2e; border-left: 4px solid var(--success); color: var(--success); }
+.toast.error { background: #3a1e1e; border-left: 4px solid var(--danger); color: var(--danger); }
+.toast.info { background: #1e2a3a; border-left: 4px solid var(--blue); color: #74b9ff; }
+.toast.gold { background: #3a2e1e; border-left: 4px solid var(--gold); color: var(--gold); }
+
+/* ---- CONFETTI ---- */
+.confetti-piece {
+  position: fixed; width: 10px; height: 10px; top: -10px;
+  animation: confettiFall linear forwards;
+  z-index: 3000; border-radius: 2px;
+}
+@keyframes confettiFall {
+  to { top: 110vh; transform: rotate(720deg); }
+}
+
+/* ---- BOARD SPACES ---- */
+.space-token {
+  position: absolute; width: 18px; height: 18px;
+  border-radius: 50%; border: 2px solid rgba(255,255,255,.8);
+  transition: all .4s; pointer-events: none;
+  box-shadow: 0 2px 6px rgba(0,0,0,.5);
+  font-size: 10px; display: flex; align-items: center; justify-content: center;
+  font-weight: 700; color: #fff;
+}
+
+.info-bar {
+  display: flex; gap: 1rem; flex-wrap: wrap; padding: .5rem 1rem;
+  background: var(--panel-bg); border-bottom: 1px solid var(--border);
+  font-size: .8rem;
+}
+.info-chip {
+  display: flex; align-items: center; gap: .3rem;
+  background: rgba(255,255,255,.05); padding: .2rem .6rem; border-radius: 12px;
+}
+.info-chip .chip-label { color: var(--text-muted); }
+.info-chip .chip-val { font-weight: 700; }
+
+/* ---- PROFESSIONS PANEL ---- */
+.profession-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(180px, 1fr));
+  gap: .8rem;
+  max-height: 300px;
+  overflow-y: auto;
+}
+.profession-card {
+  background: var(--dark);
+  border: 2px solid var(--border);
+  border-radius: 8px;
+  padding: .8rem;
+  cursor: pointer;
+  transition: all .2s;
+}
+.profession-card:hover, .profession-card.selected {
+  border-color: var(--gold);
+  background: var(--card-bg);
+}
+.profession-name { font-weight: 700; font-size: .9rem; margin-bottom: .3rem; }
+.profession-salary { color: var(--success); font-size: .85rem; }
+.profession-cost { color: var(--danger); font-size: .8rem; }
+
+/* Market overlay */
+.market-news {
+  background: var(--panel-bg);
+  border: 1px solid var(--teal);
+  border-radius: 8px;
+  padding: .8rem 1rem;
+  margin-bottom: 1rem;
+  font-size: .85rem;
+}
+.market-news strong { color: var(--teal); }
+
+/* Investment holdings */
+.holding-chip {
+  display: inline-flex; align-items: center; gap: .3rem;
+  background: rgba(41,128,185,.2); border: 1px solid var(--blue);
+  border-radius: 12px; padding: .2rem .6rem; font-size: .75rem; margin: .2rem;
+}
+
+/* ---- FAST TRACK ---- */
+.fast-track-badge {
+  display: inline-block; padding: .3rem .8rem;
+  background: linear-gradient(135deg, #f39c12, #e67e22);
+  border-radius: 20px; font-weight: 700; font-size: .8rem; color: #fff;
+}
+
+.scrollable { overflow-y: auto; max-height: 100%; }
+
+/* dream input */
+.dream-input-wrap { margin-bottom: 1rem; }
+.dream-input-wrap label { display: block; font-size: .85rem; color: var(--text-muted); margin-bottom: .3rem; }
+.dream-input-wrap input { width: 100%; padding: .6rem; border-radius: 6px; border: 1px solid var(--border); background: var(--dark); color: var(--text); }
+</style>
+</head>
+<body>
+
+<!-- WELCOME SCREEN -->
+<div id="screen-welcome" class="screen active">
+  <div class="coin-icon">💰</div>
+  <div class="logo-title">Flujo de Efectivo</div>
+  <div class="logo-subtitle">El Juego de la Libertad Financiera</div>
+  <p class="welcome-desc">
+    Inspirado en el juego de Robert Kiyosaki — aprende a construir activos, generar ingresos pasivos
+    y escapar de la <strong>Carrera de la Rata</strong>. El objetivo: que tus ingresos pasivos superen
+    tus gastos totales.
+  </p>
+  <div style="display:flex;gap:1rem;">
+    <button class="btn btn-primary" onclick="goToSetup()">🎲 Jugar</button>
+    <button class="btn btn-secondary" onclick="showRules()">📖 Reglas</button>
+  </div>
+</div>
+
+<!-- SETUP SCREEN -->
+<div id="screen-setup" class="screen">
+  <div class="setup-container">
+    <div class="setup-title">⚙️ Configurar Partida</div>
+    <div style="text-align:center;margin-bottom:1rem;">
+      <div style="color:var(--text-muted);margin-bottom:.5rem;">Número de jugadores:</div>
+      <div class="player-count-selector" id="player-count-selector">
+        <button class="player-count-btn" onclick="setPlayerCount(1)">1</button>
+        <button class="player-count-btn active" onclick="setPlayerCount(2)">2</button>
+        <button class="player-count-btn" onclick="setPlayerCount(3)">3</button>
+        <button class="player-count-btn" onclick="setPlayerCount(4)">4</button>
+      </div>
+    </div>
+    <div class="players-grid" id="players-grid"></div>
+    <div style="text-align:center;margin-top:1rem;display:flex;gap:1rem;justify-content:center;">
+      <button class="btn btn-secondary" onclick="goToWelcome()">← Volver</button>
+      <button class="btn btn-green" onclick="startGame()">🚀 Iniciar Juego</button>
+    </div>
+  </div>
+</div>
+
+<!-- GAME SCREEN -->
+<div id="screen-game" class="screen">
+  <div class="game-header">
+    <h1>💰 Flujo de Efectivo</h1>
+    <div class="turn-indicator">
+      <span id="hdr-turn-player" style="font-weight:700;"></span>
+      <span style="color:var(--text-muted);font-size:.8rem;">• Turno <span id="hdr-turn-num">1</span></span>
+    </div>
+    <div class="header-actions">
+      <button class="btn btn-sm btn-secondary" onclick="toggleFinancials()">📊 Finanzas</button>
+      <button class="btn btn-sm btn-secondary" onclick="showRulesInGame()">📖 Reglas</button>
+      <button class="btn btn-sm btn-red" onclick="confirmQuit()">✕ Salir</button>
+    </div>
+  </div>
+
+  <div class="info-bar" id="info-bar"></div>
+
+  <div class="game-layout">
+    <!-- LEFT: Players -->
+    <div class="sidebar-left" id="sidebar-left">
+      <div style="font-size:.85rem;font-weight:700;color:var(--text-muted);margin-bottom:.8rem;">JUGADORES</div>
+      <div id="players-sidebar"></div>
+    </div>
+
+    <!-- CENTER: Board + Actions -->
+    <div class="board-area">
+      <div class="board-container">
+        <div class="board-svg-wrap">
+          <svg id="board-svg" viewBox="0 0 620 620" xmlns="http://www.w3.org/2000/svg"></svg>
+        </div>
+        <!-- Tokens overlaid -->
+        <div id="tokens-layer" style="position:absolute;inset:0;pointer-events:none;"></div>
+      </div>
+
+      <!-- Action panel -->
+      <div class="action-panel" id="action-panel">
+        <div class="action-title" id="action-title">Tu Turno</div>
+        <div class="dice-display" id="dice-display" style="display:none;">
+          <div class="die" id="die1">🎲</div>
+          <div class="die" id="die2">🎲</div>
+          <div class="dice-total" id="dice-total"></div>
+        </div>
+        <div class="action-buttons" id="action-buttons"></div>
+      </div>
+    </div>
+
+    <!-- RIGHT: Log + Financials -->
+    <div class="sidebar-right" id="sidebar-right">
+      <div class="tab-nav">
+        <button class="tab-btn active" onclick="switchTab('log')">📜 Log</button>
+        <button class="tab-btn" onclick="switchTab('finances')">💳 Finanzas</button>
+        <button class="tab-btn" onclick="switchTab('rules-tab')">📖</button>
+      </div>
+      <div id="tab-log" class="tab-content active">
+        <div id="game-log"></div>
+      </div>
+      <div id="tab-finances" class="tab-content">
+        <div id="finances-panel"></div>
+      </div>
+      <div id="tab-rules-tab" class="tab-content">
+        <div id="rules-content-tab"></div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- MODAL OVERLAY -->
+<div class="modal-overlay hidden" id="modal-overlay">
+  <div class="modal-card" id="modal-card"></div>
+</div>
+
+<!-- TOAST CONTAINER -->
+<div class="toast-container" id="toast-container"></div>
+
+<script>
+// ============================================================
+//  DATA: PROFESSIONS
+// ============================================================
+const PROFESSIONS = [
+  { id:'maestro', name:'Maestro', salary:3300, expenses:{ taxes:413, mortgage:500, carPayment:100, creditCard:50, retail:50, other:50 }, savings:324, children:0 },
+  { id:'enfermera', name:'Enfermera', salary:3200, expenses:{ taxes:387, mortgage:400, carPayment:100, creditCard:60, retail:60, other:60 }, savings:280, children:0 },
+  { id:'mecanico', name:'Mecánico', salary:2000, expenses:{ taxes:213, mortgage:400, carPayment:100, creditCard:50, retail:50, other:50 }, savings:137, children:0 },
+  { id:'chofer', name:'Chofer de Camión', salary:2500, expenses:{ taxes:313, mortgage:500, carPayment:100, creditCard:50, retail:50, other:50 }, savings:237, children:0 },
+  { id:'policia', name:'Policía', salary:3000, expenses:{ taxes:350, mortgage:500, carPayment:150, creditCard:60, retail:60, other:70 }, savings:330, children:0 },
+  { id:'secretaria', name:'Secretaria', salary:2500, expenses:{ taxes:280, mortgage:400, carPayment:100, creditCard:50, retail:50, other:50 }, savings:220, children:0 },
+  { id:'contador', name:'Contador', salary:4900, expenses:{ taxes:813, mortgage:1000, carPayment:200, creditCard:100, retail:100, other:100 }, savings:587, children:0 },
+  { id:'ingeniero', name:'Ingeniero', salary:5200, expenses:{ taxes:1000, mortgage:1100, carPayment:200, creditCard:100, retail:100, other:100 }, savings:600, children:0 },
+  { id:'piloto', name:'Piloto de Avión', salary:7500, expenses:{ taxes:1750, mortgage:1900, carPayment:300, creditCard:150, retail:200, other:200 }, savings:1000, children:0 },
+  { id:'doctor', name:'Doctor', salary:13200, expenses:{ taxes:3750, mortgage:3000, carPayment:380, creditCard:270, retail:380, other:570 }, savings:1850, children:0 },
+  { id:'abogado', name:'Abogado', salary:7500, expenses:{ taxes:1750, mortgage:1900, carPayment:300, creditCard:150, retail:200, other:200 }, savings:1000, children:0 },
+  { id:'directivo', name:'Directivo', salary:9500, expenses:{ taxes:2500, mortgage:2000, carPayment:300, creditCard:200, retail:250, other:250 }, savings:1500, children:0 },
+];
+
+const PLAYER_COLORS = ['#e74c3c','#3498db','#2ecc71','#f39c12'];
+const PLAYER_EMOJIS = ['🔴','🔵','🟢','🟡'];
+const DICE_FACES = ['⚀','⚁','⚂','⚃','⚄','⚅'];
+
+// ============================================================
+//  DATA: BOARD SPACES
+// ============================================================
+// 24 spaces on inner track (rat race), outer track activated after escape
+const BOARD_SPACES = [
+  { id:0,  type:'payday',    label:'DÍA DE PAGO',   color:'#27ae60' },
+  { id:1,  type:'small',     label:'TRATO\nPEQUEÑO', color:'#2980b9' },
+  { id:2,  type:'doodad',    label:'GASTO\nIMPULSO', color:'#e74c3c' },
+  { id:3,  type:'market',    label:'MERCADO',        color:'#1abc9c' },
+  { id:4,  type:'charity',   label:'CARIDAD',        color:'#9b59b6' },
+  { id:5,  type:'small',     label:'TRATO\nPEQUEÑO', color:'#2980b9' },
+  { id:6,  type:'expense',   label:'GASTO\nINESPER.', color:'#e67e22' },
+  { id:7,  type:'doodad',    label:'GASTO\nIMPULSO', color:'#e74c3c' },
+  { id:8,  type:'payday',    label:'DÍA DE PAGO',   color:'#27ae60' },
+  { id:9,  type:'big',       label:'TRATO\nGRANDE',  color:'#f39c12' },
+  { id:10, type:'market',    label:'MERCADO',        color:'#1abc9c' },
+  { id:11, type:'baby',      label:'BEBÉ',           color:'#fd79a8' },
+  { id:12, type:'small',     label:'TRATO\nPEQUEÑO', color:'#2980b9' },
+  { id:13, type:'doodad',    label:'GASTO\nIMPULSO', color:'#e74c3c' },
+  { id:14, type:'expense',   label:'GASTO\nINESPER.', color:'#e67e22' },
+  { id:15, type:'payday',    label:'DÍA DE PAGO',   color:'#27ae60' },
+  { id:16, type:'small',     label:'TRATO\nPEQUEÑO', color:'#2980b9' },
+  { id:17, type:'market',    label:'MERCADO',        color:'#1abc9c' },
+  { id:18, type:'big',       label:'TRATO\nGRANDE',  color:'#f39c12' },
+  { id:19, type:'doodad',    label:'GASTO\nIMPULSO', color:'#e74c3c' },
+  { id:20, type:'payday',    label:'DÍA DE PAGO',   color:'#27ae60' },
+  { id:21, type:'small',     label:'TRATO\nPEQUEÑO', color:'#2980b9' },
+  { id:22, type:'expense',   label:'GASTO\nINESPER.', color:'#e67e22' },
+  { id:23, type:'charity',   label:'CARIDAD',        color:'#9b59b6' },
+];
+const NUM_SPACES = BOARD_SPACES.length;
+
+// Fast track spaces
+const FAST_TRACK_SPACES = [
+  { id:0, type:'ft-dream',   label:'SUEÑO',          color:'#f39c12' },
+  { id:1, type:'ft-big',     label:'TRATO\nGRANDE',  color:'#f39c12' },
+  { id:2, type:'ft-big',     label:'TRATO\nGRANDE',  color:'#f39c12' },
+  { id:3, type:'ft-market',  label:'MERCADO',        color:'#1abc9c' },
+  { id:4, type:'ft-dream',   label:'SUEÑO',          color:'#f39c12' },
+  { id:5, type:'ft-big',     label:'TRATO\nGRANDE',  color:'#f39c12' },
+  { id:6, type:'ft-market',  label:'MERCADO',        color:'#1abc9c' },
+  { id:7, type:'ft-dream',   label:'SUEÑO',          color:'#f39c12' },
+  { id:8, type:'ft-big',     label:'TRATO\nGRANDE',  color:'#f39c12' },
+  { id:9, type:'ft-big',     label:'TRATO\nGRANDE',  color:'#f39c12' },
+  { id:10,type:'ft-market',  label:'MERCADO',        color:'#1abc9c' },
+  { id:11,type:'ft-dream',   label:'SUEÑO',          color:'#f39c12' },
+];
+const NUM_FT_SPACES = FAST_TRACK_SPACES.length;
+
+// ============================================================
+//  DATA: CARDS
+// ============================================================
+const SMALL_DEALS = [
+  { title:'Duplex en Barrio Sur', desc:'Un duplex de 2 unidades disponible. Precio de lista $45,000. Con apalancamiento 20% entrada.', cost:9000, cashFlow:400, type:'real-estate', roi:53, sellPrice:80000, sellRange:[1,3], units:1 },
+  { title:'Casa 3 recámaras', desc:'Propiedad residencial en zona en crecimiento. Precio $65,000 con 20% de entrada.', cost:13000, cashFlow:200, type:'real-estate', roi:18, sellPrice:100000, sellRange:[1,4], units:1 },
+  { title:'Acciones de Zona Petrolífera', desc:'Empresa pequeña de petróleo. Precio por acción $1. Mínimo 100 acciones.', cost:100, cashFlow:0, type:'stock', roi:0, sellPrice:null, sellRange:null, perShare:1, dividend:0 },
+  { title:'Acciones Mineras MXY', desc:'Empresa minera especulativa. Precio $5/acción. Puede subir o bajar fuerte.', cost:500, cashFlow:0, type:'stock', roi:0, sellPrice:null, sellRange:null, perShare:5, dividend:0 },
+  { title:'CD Bancario', desc:'Certificado de depósito con buen rendimiento anual. Inversión mínima $5,000.', cost:5000, cashFlow:100, type:'cd', roi:24, sellPrice:5000, sellRange:[1,2], units:1 },
+  { title:'Casa adosada de 2 unidades', desc:'Propiedad de renta estable en zona céntrica. Precio $25,000 con 10% entrada.', cost:2500, cashFlow:160, type:'real-estate', roi:77, sellPrice:45000, sellRange:[1,3], units:2 },
+  { title:'Negocio de Lavado de Autos', desc:'Franquicia de lavado automático. Inversión inicial $8,000. Flujo positivo inmediato.', cost:8000, cashFlow:300, type:'business', roi:45, sellPrice:15000, sellRange:[1,3], units:1 },
+  { title:'Fondo de Inversión Diversificado', desc:'Portafolio de acciones y bonos. Rendimiento estable del 8% anual.', cost:10000, cashFlow:67, type:'fund', roi:8, sellPrice:10000, sellRange:[1,2], units:1 },
+  { title:'Local Comercial Pequeño', desc:'Local en plaza comercial. Inquilino estable. Entrada del 15%.', cost:7500, cashFlow:250, type:'real-estate', roi:40, sellPrice:60000, sellRange:[1,4], units:1 },
+  { title:'Préstamo entre Particulares (P2P)', desc:'Préstamos a emprendedores locales. Retorno promedio 12% anual.', cost:3000, cashFlow:30, type:'loan', roi:12, sellPrice:3000, sellRange:[1,2], units:1 },
+];
+
+const BIG_DEALS = [
+  { title:'Centro Comercial Pequeño', desc:'Strip mall de 8 locales. Precio $400,000 con 10% de entrada.', cost:40000, cashFlow:3000, type:'real-estate', roi:90, sellPrice:800000, sellRange:[2,5], units:8 },
+  { title:'Edificio de Apartamentos (12 unidades)', desc:'Edificio residencial en zona consolidada. Precio $350,000.', cost:35000, cashFlow:2400, type:'real-estate', roi:82, sellPrice:600000, sellRange:[2,5], units:12 },
+  { title:'Empresa de Tecnología – Acciones Fundador', desc:'Startup tecnológica en etapa temprana. Riesgo alto pero potencial enorme.', cost:50000, cashFlow:0, type:'stock', roi:0, sellPrice:null, sellRange:null, perShare:10, dividend:500 },
+  { title:'Rancho Ganadero', desc:'Rancho de 500 hectáreas con ganado. Precio $300,000. Genera renta y plusvalía.', cost:30000, cashFlow:1500, type:'real-estate', roi:60, sellPrice:500000, sellRange:[2,4], units:1 },
+  { title:'Hotel Boutique', desc:'Hotel de 20 habitaciones en zona turística. Alto flujo de efectivo.', cost:60000, cashFlow:5000, type:'business', roi:100, sellPrice:1000000, sellRange:[2,6], units:20 },
+  { title:'Planta Solar Fotovoltaica', desc:'Proyecto de energía renovable. Contrato de compra garantizado 20 años.', cost:45000, cashFlow:3500, type:'business', roi:93, sellPrice:700000, sellRange:[2,5], units:1 },
+  { title:'Edificio de Oficinas', desc:'Torre de 5 pisos con contratos corporativos. Ingresos estables.', cost:80000, cashFlow:6000, type:'real-estate', roi:90, sellPrice:1200000, sellRange:[3,6], units:5 },
+  { title:'Cadena de Restaurantes (3 sucursales)', desc:'Franquicia probada de comida rápida saludable. Flujo estable.', cost:30000, cashFlow:2800, type:'business', roi:112, sellPrice:450000, sellRange:[2,5], units:3 },
+];
+
+const DOODAD_CARDS = [
+  { title:'Nuevo Auto de Lujo', desc:'La presión social ganó. Compraste un auto de lujo que no necesitabas.', cost:5000, monthly:400, type:'car' },
+  { title:'Vacaciones al Caribe', desc:'¡Necesitabas descansar! Viaje de placer costoso.', cost:3000, monthly:0, type:'vacation' },
+  { title:'Televisor de Última Generación', desc:'Tecnología de punta para el hogar. Pero salió cara.', cost:2000, monthly:100, type:'electronics' },
+  { title:'Ropa de Diseñador', desc:'Imagen es todo, ¿verdad? Compras impulsivas de moda.', cost:1500, monthly:0, type:'clothes' },
+  { title:'Bote de Recreo', desc:'El sueño de navegar. Costoso de mantener.', cost:7000, monthly:340, type:'boat' },
+  { title:'Renovación de Cocina', desc:'Remodelación de lujo que no agrega valor real.', cost:3500, monthly:150, type:'home' },
+  { title:'Consola de Videojuegos + Juegos', desc:'Entretenimiento caro al contado.', cost:800, monthly:50, type:'entertainment' },
+  { title:'Membresía Club Campestre', desc:'Status social costoso anualmente.', cost:4500, monthly:200, type:'club' },
+  { title:'Boletos del Super Bowl', desc:'Experiencia única pero cara.', cost:2500, monthly:0, type:'event' },
+  { title:'Joyería de Diseñador', desc:'Diamantes y oro. Una inversión en imagen, no en flujo.', cost:4000, monthly:0, type:'jewelry' },
+];
+
+const MARKET_CARDS = [
+  { title:'¡Boom Inmobiliario!', desc:'Las propiedades en tu zona subieron de valor. Precios de casas: 3-1.', condition:'real-estate', multiplier:1.5, sellOpp:true, news:'🏠 Boom inmobiliario: propiedades +50%' },
+  { title:'Mercado en Alza – Acciones', desc:'El índice bursátil subió 30%. Tus acciones valen más.', condition:'stock', multiplier:1.3, sellOpp:true, news:'📈 Mercado alcista: acciones +30%' },
+  { title:'Crisis Inmobiliaria', desc:'El mercado cayó. Precio de casas: 1-2. Oportunidad de compra.', condition:'real-estate', multiplier:0.7, sellOpp:false, news:'🏚️ Crisis inmobiliaria: propiedades -30%' },
+  { title:'Recesión: Acciones en Baja', desc:'El mercado cayó 40%. Oportunidad de comprar barato.', condition:'stock', multiplier:0.6, sellOpp:false, news:'📉 Recesión: acciones -40%' },
+  { title:'Empresa Petrolífera se Disparó', desc:'Zona petrolífera: precio sube a $10/acción. ¡Excelente para vender!', condition:'oil', multiplier:10, sellOpp:true, news:'🛢️ Petróleo: precio $10/acción' },
+  { title:'Colapso de Acciones Mineras', desc:'Las mineras cayeron a centavos. Tiempo de comprar más.', condition:'mining', multiplier:0.1, sellOpp:false, news:'⛏️ Mineras: colapso al piso' },
+  { title:'Demanda de Negocios', desc:'Tus negocios generan +20% más flujo este mes.', condition:'business', multiplier:1.2, sellOpp:false, news:'💼 Negocios: flujo +20% este mes' },
+  { title:'Nuevas Regulaciones – Propiedades Comerciales', desc:'Costos adicionales. Reduce flujo de comerciales 10%.', condition:'commercial', multiplier:0.9, sellOpp:false, news:'📋 Regulaciones: comerciales -10% flujo' },
+];
+
+const BABY_CARDS = [
+  { title:'¡Es un Niño!', desc:'Bienvenido el bebé número uno. Tus gastos mensuales aumentan.', childCost:200 },
+  { title:'¡Gemelos!', desc:'¡Sorpresa doble! Dos nuevos integrantes en la familia.', childCost:400 },
+  { title:'¡Familia Crece!', desc:'Otro hijo en camino. Los niños cuestan pero valen la pena.', childCost:200 },
+];
+
+const EXPENSE_CARDS = [
+  { title:'Reparación del Techo', desc:'El techo de tu casa tiene goteras. Reparación urgente.', cost:3000 },
+  { title:'Emergencia Médica', desc:'Gasto médico no cubierto por el seguro.', cost:2000 },
+  { title:'Impuesto Extraordinario', desc:'El gobierno cobra un impuesto especial este año.', cost:5000 },
+  { title:'Despido Temporal', desc:'Perdiste el empleo un mes. Sin ingreso este período.', cost:0, loseIncome:true },
+  { title:'Demanda Legal', desc:'Te demandan por un accidente. Debes pagar honorarios legales.', cost:3500 },
+  { title:'Carro Dañado', desc:'Accidente de tráfico. El seguro no cubre todo.', cost:1500 },
+  { title:'Agua y Plomería', desc:'Rotura de tubería. Costosa reparación.', cost:2500 },
+  { title:'Multa de Hacienda', desc:'Error en tu declaración fiscal. Multa e intereses.', cost:4000 },
+];
+
+// ============================================================
+//  GAME STATE
+// ============================================================
+let G = null; // Game state object
+
+function initGameState(players) {
+  return {
+    players: players.map((p, i) => ({
+      id: i,
+      name: p.name,
+      color: PLAYER_COLORS[i],
+      emoji: PLAYER_EMOJIS[i],
+      profession: p.profession,
+      dream: p.dream || 'Ser Libre Financieramente',
+      position: 0,
+      ftPosition: 0,
+      onFastTrack: false,
+      cash: p.profession.savings * 3 + 1000,
+      salary: p.profession.salary,
+      expenses: { ...p.profession.expenses, children: 0 },
+      assets: [],
+      liabilities: [],
+      passiveIncome: 0,
+      children: 0,
+      hasCharity: false,
+      bankrupt: false,
+      winner: false,
+      skipTurns: 0,
+    })),
+    currentPlayerIndex: 0,
+    turn: 1,
+    phase: 'roll', // roll | card | action | end
+    log: [],
+    marketEffects: {},
+    activeCard: null,
+    gameOver: false,
+    winner: null,
+  };
+}
+
+function getCurrentPlayer() {
+  return G.players[G.currentPlayerIndex];
+}
+
+// ============================================================
+//  FINANCIAL CALCULATIONS
+// ============================================================
+function calcTotalExpenses(player) {
+  const e = player.expenses;
+  const childrenCost = player.children * 200;
+  return (e.taxes||0) + (e.mortgage||0) + (e.carPayment||0) + (e.creditCard||0) + (e.retail||0) + (e.other||0) + childrenCost;
+}
+
+function calcPassiveIncome(player) {
+  return player.assets.reduce((s, a) => s + (a.cashFlow || 0), 0);
+}
+
+function calcMonthlyIncome(player) {
+  return player.salary + calcPassiveIncome(player);
+}
+
+function calcMonthlyPayday(player) {
+  const expenses = calcTotalExpenses(player);
+  const income = player.salary + calcPassiveIncome(player);
+  return income - expenses;
+}
+
+function updatePassiveIncome(player) {
+  player.passiveIncome = calcPassiveIncome(player);
+}
+
+function isFreedFromRatRace(player) {
+  const passive = calcPassiveIncome(player);
+  const expenses = calcTotalExpenses(player);
+  return passive >= expenses;
+}
+
+// ============================================================
+//  SETUP UI
+// ============================================================
+let setupPlayerCount = 2;
+
+function goToWelcome() {
+  showScreen('welcome');
+}
+
+function goToSetup() {
+  showScreen('setup');
+  renderSetupPlayers();
+}
+
+function setPlayerCount(n) {
+  setupPlayerCount = n;
+  document.querySelectorAll('.player-count-btn').forEach((b,i) => {
+    b.classList.toggle('active', i+1 === n);
+  });
+  renderSetupPlayers();
+}
+
+function renderSetupPlayers() {
+  const grid = document.getElementById('players-grid');
+  grid.innerHTML = '';
+  for (let i = 0; i < setupPlayerCount; i++) {
+    const color = PLAYER_COLORS[i];
+    const emoji = PLAYER_EMOJIS[i];
+    const card = document.createElement('div');
+    card.className = 'player-setup-card';
+    card.innerHTML = `
+      <h3><span style="color:${color}">${emoji}</span> Jugador ${i+1}</h3>
+      <input type="text" id="pname-${i}" placeholder="Nombre del jugador" value="Jugador ${i+1}">
+      <select id="pprof-${i}" onchange="updateProfInfo(${i})">
+        ${PROFESSIONS.map(p => `<option value="${p.id}">${p.name}</option>`).join('')}
+      </select>
+      <div class="profession-info" id="pinfo-${i}"></div>
+      <div class="dream-input-wrap" style="margin-top:.5rem">
+        <label>🌟 ¿Cuál es tu sueño?</label>
+        <input type="text" id="pdream-${i}" placeholder="Ej: Viajar el mundo" value="">
+      </div>
+    `;
+    grid.appendChild(card);
+    // Stagger profession selections
+    document.getElementById(`pprof-${i}`).selectedIndex = i % PROFESSIONS.length;
+    updateProfInfo(i);
+  }
+}
+
+function updateProfInfo(i) {
+  const sel = document.getElementById(`pprof-${i}`);
+  const prof = PROFESSIONS.find(p => p.id === sel.value);
+  if (!prof) return;
+  const total = Object.values(prof.expenses).reduce((a,b)=>a+b,0);
+  document.getElementById(`pinfo-${i}`).innerHTML = `
+    Sueldo: <strong>$${prof.salary.toLocaleString()}</strong> &nbsp;|&nbsp;
+    Gastos: <strong>$${total.toLocaleString()}</strong> &nbsp;|&nbsp;
+    Flujo: <strong style="color:${prof.savings>0?'#2ecc71':'#e74c3c'}">$${prof.savings.toLocaleString()}</strong>
+  `;
+}
+
+function startGame() {
+  const players = [];
+  for (let i = 0; i < setupPlayerCount; i++) {
+    const name = document.getElementById(`pname-${i}`).value.trim() || `Jugador ${i+1}`;
+    const profId = document.getElementById(`pprof-${i}`).value;
+    const dream = document.getElementById(`pdream-${i}`).value.trim() || 'Ser Libre Financieramente';
+    const prof = PROFESSIONS.find(p => p.id === profId);
+    players.push({ name, profession: prof, dream });
+  }
+  G = initGameState(players);
+  showScreen('game');
+  buildBoard();
+  renderGame();
+  addLog(`🎮 Partida iniciada con ${players.length} jugadores. ¡Que empiece el juego!`, 'event');
+  addLog(`👉 Turno de <strong>${getCurrentPlayer().name}</strong>`, 'move');
+  showToast(`¡Comienza ${getCurrentPlayer().name}! Tira los dados.`, 'info');
+}
+
+// ============================================================
+//  BOARD RENDERING
+// ============================================================
+function buildBoard() {
+  const svg = document.getElementById('board-svg');
+  svg.innerHTML = '';
+  const W = 620, H = 620;
+  const cx = W/2, cy = H/2;
+  const outerR = 290, innerR = 165;
+  const midR = (outerR + innerR) / 2;
+
+  // Background
+  const bg = svgRect(0, 0, W, H, '#0d1117');
+  svg.appendChild(bg);
+
+  // Fast track ring
+  const ftRing = svgCircle(cx, cy, outerR - 10, 'none', '#f39c12', 2);
+  ftRing.style.opacity = '0.3';
+  svg.appendChild(ftRing);
+
+  // Inner circle (rat race)
+  const innerCircle = svgCircle(cx, cy, innerR, '#141414', '#27ae60', 2);
+  svg.appendChild(innerCircle);
+
+  // Center text
+  const centerGroup = document.createElementNS('http://www.w3.org/2000/svg','g');
+  centerGroup.innerHTML = `
+    <text x="${cx}" y="${cy-20}" text-anchor="middle" fill="#f39c12" font-size="16" font-weight="bold">CARRERA</text>
+    <text x="${cx}" y="${cy}" text-anchor="middle" fill="#f39c12" font-size="16" font-weight="bold">DE LA</text>
+    <text x="${cx}" y="${cy+20}" text-anchor="middle" fill="#f39c12" font-size="16" font-weight="bold">RATA</text>
+    <text x="${cx}" y="${cy+50}" text-anchor="middle" fill="#2ecc71" font-size="10">Meta: Ingresos Pasivos</text>
+    <text x="${cx}" y="${cy+63}" text-anchor="middle" fill="#2ecc71" font-size="10">> Gastos Totales</text>
+  `;
+  svg.appendChild(centerGroup);
+
+  // Draw inner track spaces
+  const spaceAngle = (2 * Math.PI) / NUM_SPACES;
+  BOARD_SPACES.forEach((space, i) => {
+    const angle = -Math.PI/2 + i * spaceAngle;
+    const x = cx + midR * Math.cos(angle);
+    const y = cy + midR * Math.sin(angle);
+    const rx = 36, ry = 22;
+
+    // Space background
+    const g = document.createElementNS('http://www.w3.org/2000/svg','g');
+    g.setAttribute('id', `space-${i}`);
+
+    const rect = document.createElementNS('http://www.w3.org/2000/svg','ellipse');
+    rect.setAttribute('cx', x);
+    rect.setAttribute('cy', y);
+    rect.setAttribute('rx', rx);
+    rect.setAttribute('ry', ry);
+    rect.setAttribute('fill', space.color + '33');
+    rect.setAttribute('stroke', space.color);
+    rect.setAttribute('stroke-width', '1.5');
+    g.appendChild(rect);
+
+    // Space icon
+    const icons = {
+      payday:'💵', small:'🤝', doodad:'🛒', market:'📊',
+      charity:'❤️', expense:'⚠️', big:'🏆', baby:'👶'
+    };
+    const iconEl = document.createElementNS('http://www.w3.org/2000/svg','text');
+    iconEl.setAttribute('x', x);
+    iconEl.setAttribute('y', y - 4);
+    iconEl.setAttribute('text-anchor','middle');
+    iconEl.setAttribute('font-size','12');
+    iconEl.textContent = icons[space.type] || '?';
+    g.appendChild(iconEl);
+
+    // Space label
+    const lines = space.label.split('\n');
+    lines.forEach((line, li) => {
+      const t = document.createElementNS('http://www.w3.org/2000/svg','text');
+      t.setAttribute('x', x);
+      t.setAttribute('y', y + 8 + li * 9);
+      t.setAttribute('text-anchor','middle');
+      t.setAttribute('fill', '#eaeaea');
+      t.setAttribute('font-size','6.5');
+      t.textContent = line;
+      g.appendChild(t);
+    });
+
+    svg.appendChild(g);
+  });
+
+  // Draw fast track spaces (outer ring)
+  const ftAngle = (2 * Math.PI) / NUM_FT_SPACES;
+  const ftR = outerR - 28;
+  FAST_TRACK_SPACES.forEach((space, i) => {
+    const angle = -Math.PI/2 + i * ftAngle;
+    const x = cx + ftR * Math.cos(angle);
+    const y = cy + ftR * Math.sin(angle);
+
+    const g = document.createElementNS('http://www.w3.org/2000/svg','g');
+    g.setAttribute('id', `ft-space-${i}`);
+
+    const rect = document.createElementNS('http://www.w3.org/2000/svg','ellipse');
+    rect.setAttribute('cx', x);
+    rect.setAttribute('cy', y);
+    rect.setAttribute('rx', 28);
+    rect.setAttribute('ry', 18);
+    rect.setAttribute('fill', space.color + '22');
+    rect.setAttribute('stroke', space.color);
+    rect.setAttribute('stroke-width', '1');
+    rect.setAttribute('stroke-dasharray', '3,2');
+    g.appendChild(rect);
+
+    const icons = { 'ft-dream':'⭐', 'ft-big':'💎', 'ft-market':'📈' };
+    const t = document.createElementNS('http://www.w3.org/2000/svg','text');
+    t.setAttribute('x', x);
+    t.setAttribute('y', y + 4);
+    t.setAttribute('text-anchor','middle');
+    t.setAttribute('fill', '#f39c12');
+    t.setAttribute('font-size', '11');
+    t.textContent = icons[space.type] || '?';
+    g.appendChild(t);
+
+    svg.appendChild(g);
+  });
+
+  // "PISTA RÁPIDA" label
+  const ftLabel = document.createElementNS('http://www.w3.org/2000/svg','text');
+  ftLabel.setAttribute('x', cx);
+  ftLabel.setAttribute('y', cy - outerR + 18);
+  ftLabel.setAttribute('text-anchor','middle');
+  ftLabel.setAttribute('fill','#f39c12');
+  ftLabel.setAttribute('font-size','11');
+  ftLabel.setAttribute('font-weight','bold');
+  ftLabel.textContent = '✨ PISTA RÁPIDA ✨';
+  svg.appendChild(ftLabel);
+}
+
+function svgRect(x, y, w, h, fill) {
+  const r = document.createElementNS('http://www.w3.org/2000/svg','rect');
+  r.setAttribute('x', x); r.setAttribute('y', y);
+  r.setAttribute('width', w); r.setAttribute('height', h);
+  r.setAttribute('fill', fill);
+  return r;
+}
+function svgCircle(cx, cy, r, fill, stroke, sw) {
+  const c = document.createElementNS('http://www.w3.org/2000/svg','circle');
+  c.setAttribute('cx', cx); c.setAttribute('cy', cy); c.setAttribute('r', r);
+  c.setAttribute('fill', fill); c.setAttribute('stroke', stroke);
+  c.setAttribute('stroke-width', sw||1);
+  return c;
+}
+
+function renderTokens() {
+  const layer = document.getElementById('tokens-layer');
+  layer.innerHTML = '';
+  const svgEl = document.getElementById('board-svg');
+  const rect = svgEl.getBoundingClientRect();
+  const svgW = rect.width || 620;
+  const scale = svgW / 620;
+  const cx = 310 * scale, cy = 310 * scale;
+  const outerR = 290, innerR = 165;
+  const midR = (outerR + innerR) / 2;
+  const ftR = outerR - 28;
+  const spaceAngle = (2 * Math.PI) / NUM_SPACES;
+  const ftAngle = (2 * Math.PI) / NUM_FT_SPACES;
+
+  G.players.forEach((p, pi) => {
+    if (p.bankrupt) return;
+    const offset = (pi - (G.players.length-1)/2) * 8 * scale;
+    let x, y;
+    if (p.onFastTrack) {
+      const angle = -Math.PI/2 + p.ftPosition * ftAngle;
+      x = cx + ftR * scale * Math.cos(angle) + offset;
+      y = cy + ftR * scale * Math.sin(angle) + offset;
+    } else {
+      const angle = -Math.PI/2 + p.position * spaceAngle;
+      x = cx + midR * scale * Math.cos(angle) + offset;
+      y = cy + midR * scale * Math.sin(angle) + offset;
+    }
+    const token = document.createElement('div');
+    token.className = 'space-token';
+    token.style.background = p.color;
+    token.style.left = (x - 9) + 'px';
+    token.style.top = (y - 9) + 'px';
+    token.textContent = p.name[0].toUpperCase();
+    token.title = p.name;
+    layer.appendChild(token);
+  });
+}
+
+// ============================================================
+//  PLAYER SIDEBAR
+// ============================================================
+function renderPlayersSidebar() {
+  const container = document.getElementById('players-sidebar');
+  container.innerHTML = '';
+  G.players.forEach((p, i) => {
+    const passive = calcPassiveIncome(p);
+    const expenses = calcTotalExpenses(p);
+    const freedomPct = Math.min(100, expenses > 0 ? Math.round(passive / expenses * 100) : 0);
+    const cashflow = calcMonthlyPayday(p);
+    const isActive = i === G.currentPlayerIndex;
+
+    const card = document.createElement('div');
+    card.className = `player-card${isActive ? ' active-player' : ''}${p.bankrupt ? ' bankrupt' : ''}`;
+    card.innerHTML = `
+      <div class="player-card-header">
+        <div class="player-avatar" style="background:${p.color}20;color:${p.color};border:2px solid ${p.color}">
+          ${p.name[0].toUpperCase()}
+        </div>
+        <div>
+          <div class="player-name">${p.name} ${isActive ? '🎯' : ''}</div>
+          <div class="player-profession">${p.profession.name}${p.onFastTrack ? ' <span class="fast-track-badge">Pista Rápida</span>' : ''}</div>
+        </div>
+      </div>
+      <div class="stat-row"><span class="stat-label">Efectivo</span><span class="stat-value gold">$${p.cash.toLocaleString()}</span></div>
+      <div class="stat-row"><span class="stat-label">Sueldo</span><span class="stat-value positive">$${p.salary.toLocaleString()}/mes</span></div>
+      <div class="stat-row"><span class="stat-label">Pasivo</span><span class="stat-value ${passive>0?'positive':''}">$${passive.toLocaleString()}/mes</span></div>
+      <div class="stat-row"><span class="stat-label">Gastos</span><span class="stat-value negative">$${expenses.toLocaleString()}/mes</span></div>
+      <div class="stat-row"><span class="stat-label">Flujo Neto</span><span class="stat-value ${cashflow>=0?'positive':'negative'}">$${cashflow.toLocaleString()}/mes</span></div>
+      ${p.children > 0 ? `<div class="stat-row"><span class="stat-label">Hijos</span><span class="stat-value">👶 x${p.children}</span></div>` : ''}
+      <div class="freedom-bar-wrap">
+        <div class="freedom-bar-bg"><div class="freedom-bar-fill" style="width:${freedomPct}%"></div></div>
+        <div class="freedom-label">Libertad: ${freedomPct}% ${freedomPct >= 100 ? '🎉' : ''}</div>
+      </div>
+    `;
+    container.appendChild(card);
+  });
+}
+
+// ============================================================
+//  INFO BAR
+// ============================================================
+function renderInfoBar() {
+  const p = getCurrentPlayer();
+  const passive = calcPassiveIncome(p);
+  const expenses = calcTotalExpenses(p);
+  document.getElementById('info-bar').innerHTML = `
+    <div class="info-chip"><span class="chip-label">Jugador:</span><span class="chip-val" style="color:${p.color}">${p.name}</span></div>
+    <div class="info-chip"><span class="chip-label">Efectivo:</span><span class="chip-val" style="color:#f39c12">$${p.cash.toLocaleString()}</span></div>
+    <div class="info-chip"><span class="chip-label">Ingreso Pasivo:</span><span class="chip-val" style="color:#2ecc71">$${passive.toLocaleString()}</span></div>
+    <div class="info-chip"><span class="chip-label">Gastos:</span><span class="chip-val" style="color:#e74c3c">$${expenses.toLocaleString()}</span></div>
+    <div class="info-chip"><span class="chip-label">Turno:</span><span class="chip-val">${G.turn}</span></div>
+  `;
+  document.getElementById('hdr-turn-player').textContent = p.name;
+  document.getElementById('hdr-turn-num').textContent = G.turn;
+}
+
+// ============================================================
+//  FINANCES PANEL
+// ============================================================
+function renderFinancesPanel() {
+  const p = getCurrentPlayer();
+  const passive = calcPassiveIncome(p);
+  const expenses = calcTotalExpenses(p);
+  const childrenCost = p.children * 200;
+
+  let html = `
+    <div style="font-size:.8rem;color:var(--text-muted);margin-bottom:.5rem;">Estado Financiero: <strong style="color:var(--text)">${p.name}</strong></div>
+    <div class="financial-section">
+      <h4>📥 INGRESOS</h4>
+      <div class="fin-row"><span class="fin-label">Sueldo</span><span class="fin-value" style="color:var(--success)">$${p.salary.toLocaleString()}</span></div>
+      ${p.assets.filter(a=>a.cashFlow>0).map(a=>`<div class="fin-row"><span class="fin-label">${a.name}</span><span class="fin-value" style="color:var(--success)">$${a.cashFlow.toLocaleString()}</span></div>`).join('')}
+      <div class="fin-row total"><span class="fin-label">TOTAL INGRESOS</span><span class="fin-value" style="color:var(--success)">$${(p.salary+passive).toLocaleString()}</span></div>
+    </div>
+    <div class="financial-section">
+      <h4>📤 GASTOS</h4>
+      <div class="fin-row"><span class="fin-label">Impuestos</span><span class="fin-value" style="color:var(--danger)">$${(p.expenses.taxes||0).toLocaleString()}</span></div>
+      <div class="fin-row"><span class="fin-label">Hipoteca/Renta</span><span class="fin-value" style="color:var(--danger)">$${(p.expenses.mortgage||0).toLocaleString()}</span></div>
+      <div class="fin-row"><span class="fin-label">Auto</span><span class="fin-value" style="color:var(--danger)">$${(p.expenses.carPayment||0).toLocaleString()}</span></div>
+      <div class="fin-row"><span class="fin-label">Tarjeta Crédito</span><span class="fin-value" style="color:var(--danger)">$${(p.expenses.creditCard||0).toLocaleString()}</span></div>
+      <div class="fin-row"><span class="fin-label">Minoristas</span><span class="fin-value" style="color:var(--danger)">$${(p.expenses.retail||0).toLocaleString()}</span></div>
+      <div class="fin-row"><span class="fin-label">Otros</span><span class="fin-value" style="color:var(--danger)">$${(p.expenses.other||0).toLocaleString()}</span></div>
+      ${p.children > 0 ? `<div class="fin-row"><span class="fin-label">Hijos (${p.children})</span><span class="fin-value" style="color:var(--danger)">$${childrenCost.toLocaleString()}</span></div>` : ''}
+      <div class="fin-row total"><span class="fin-label">TOTAL GASTOS</span><span class="fin-value" style="color:var(--danger)">$${expenses.toLocaleString()}</span></div>
+    </div>
+    <div class="financial-section">
+      <h4>💵 FLUJO DE EFECTIVO</h4>
+      <div class="fin-row total"><span class="fin-label">Flujo Mensual Neto</span><span class="fin-value" style="color:${(p.salary+passive-expenses)>=0?'var(--success)':'var(--danger)'}">$${(p.salary+passive-expenses).toLocaleString()}</span></div>
+      <div class="fin-row total"><span class="fin-label">Efectivo Disponible</span><span class="fin-value" style="color:var(--gold)">$${p.cash.toLocaleString()}</span></div>
+    </div>
+  `;
+
+  if (p.assets.length > 0) {
+    html += `<div class="financial-section">
+      <h4>📈 ACTIVOS</h4>
+      <div class="assets-list">
+        ${p.assets.map(a => `
+          <div class="asset-item">
+            <span>${a.name}</span>
+            <span style="color:var(--success)">+$${a.cashFlow.toLocaleString()}/mes</span>
+          </div>
+        `).join('')}
+      </div>
+    </div>`;
+  }
+
+  if (p.liabilities.length > 0) {
+    html += `<div class="financial-section">
+      <h4>📉 PASIVOS</h4>
+      <div class="liabilities-list">
+        ${p.liabilities.map(l => `
+          <div class="liability-item">
+            <span>${l.name}</span>
+            <span style="color:var(--danger)">$${l.amount.toLocaleString()}</span>
+          </div>
+        `).join('')}
+      </div>
+    </div>`;
+  }
+
+  document.getElementById('finances-panel').innerHTML = html;
+}
+
+// ============================================================
+//  GAME RENDER
+// ============================================================
+function renderGame() {
+  renderInfoBar();
+  renderPlayersSidebar();
+  renderFinancesPanel();
+  renderTokens();
+  renderActionPanel();
+}
+
+function renderActionPanel() {
+  const p = getCurrentPlayer();
+  const panel = document.getElementById('action-panel');
+  const title = document.getElementById('action-title');
+  const buttons = document.getElementById('action-buttons');
+  const diceDisp = document.getElementById('dice-display');
+
+  if (G.gameOver) {
+    title.textContent = '🏆 ¡Juego Terminado!';
+    buttons.innerHTML = `<button class="btn btn-primary" onclick="goToSetup()">🎮 Nueva Partida</button>`;
+    diceDisp.style.display = 'none';
+    return;
+  }
+
+  if (p.bankrupt) {
+    title.textContent = `${p.name} está en quiebra`;
+    nextTurn();
+    return;
+  }
+
+  switch(G.phase) {
+    case 'roll':
+      diceDisp.style.display = 'none';
+      if (p.onFastTrack) {
+        title.innerHTML = `<span class="fast-track-badge">PISTA RÁPIDA</span> Turno de ${p.name}`;
+      } else {
+        title.textContent = `🎯 Turno de ${p.name}`;
+      }
+      buttons.innerHTML = `
+        ${p.hasCharity ? '<span style="font-size:.8rem;color:var(--teal);">✓ Donaste a caridad este turno</span>' : ''}
+        <button class="btn btn-primary" onclick="rollDice()">🎲 Lanzar Dados</button>
+        ${p.cash > 0 && !p.hasCharity ? `<button class="btn btn-secondary btn-sm" onclick="doCharity()">❤️ Caridad (-10%)</button>` : ''}
+      `;
+      break;
+
+    case 'card':
+      diceDisp.style.display = 'none';
+      title.textContent = 'Resolviendo carta...';
+      buttons.innerHTML = '';
+      break;
+
+    case 'action':
+      title.textContent = 'Acción completada';
+      buttons.innerHTML = `<button class="btn btn-green" onclick="endTurn()">➡️ Terminar Turno</button>`;
+      break;
+  }
+}
+
+// ============================================================
+//  DICE & MOVEMENT
+// ============================================================
+function rollDice() {
+  const d1 = Math.floor(Math.random() * 6) + 1;
+  const d2 = Math.floor(Math.random() * 6) + 1;
+  const total = d1 + d2;
+
+  const die1El = document.getElementById('die1');
+  const die2El = document.getElementById('die2');
+  const diceDisp = document.getElementById('dice-display');
+
+  diceDisp.style.display = 'flex';
+  die1El.textContent = DICE_FACES[d1-1];
+  die2El.textContent = DICE_FACES[d2-1];
+  die1El.classList.add('rolling');
+  die2El.classList.add('rolling');
+  document.getElementById('dice-total').textContent = `= ${total}`;
+
+  setTimeout(() => {
+    die1El.classList.remove('rolling');
+    die2El.classList.remove('rolling');
+  }, 400);
+
+  const p = getCurrentPlayer();
+
+  if (p.skipTurns > 0) {
+    p.skipTurns--;
+    addLog(`${p.name} pierde este turno (${p.skipTurns} restantes)`, 'event');
+    showToast(`${p.name} pierde turno`, 'info');
+    G.phase = 'action';
+    renderGame();
+    return;
+  }
+
+  if (p.onFastTrack) {
+    moveFastTrack(p, total);
+  } else {
+    moveInnerTrack(p, total);
+  }
+}
+
+function moveInnerTrack(player, steps) {
+  const oldPos = player.position;
+  player.position = (player.position + steps) % NUM_SPACES;
+
+  // Check if passed payday
+  let paydays = 0;
+  let pos = oldPos;
+  for (let i = 0; i < steps; i++) {
+    pos = (pos + 1) % NUM_SPACES;
+    if (BOARD_SPACES[pos].type === 'payday') paydays++;
+  }
+
+  const space = BOARD_SPACES[player.position];
+  addLog(`${player.name} avanzó ${steps} espacios → <strong>${space.label.replace('\n',' ')}</strong>`, 'move');
+
+  if (paydays > 0) {
+    // Already handled at payday space if landing, but crossing gives partial
+    // We handle landing separately
+  }
+
+  G.phase = 'card';
+  renderGame();
+
+  setTimeout(() => resolveSpace(player, space), 300);
+}
+
+function moveFastTrack(player, steps) {
+  const oldPos = player.ftPosition;
+  player.ftPosition = (player.ftPosition + steps) % NUM_FT_SPACES;
+  const space = FAST_TRACK_SPACES[player.ftPosition];
+  addLog(`${player.name} (Pista Rápida) avanzó ${steps} → <strong>${space.label.replace('\n',' ')}</strong>`, 'move');
+  G.phase = 'card';
+  renderGame();
+  setTimeout(() => resolveFastTrackSpace(player, space), 300);
+}
+
+// ============================================================
+//  SPACE RESOLUTION
+// ============================================================
+function resolveSpace(player, space) {
+  switch (space.type) {
+    case 'payday': doPayday(player); break;
+    case 'small': drawCard(player, 'small'); break;
+    case 'big': drawCard(player, 'big'); break;
+    case 'doodad': drawCard(player, 'doodad'); break;
+    case 'market': drawCard(player, 'market'); break;
+    case 'charity': promptCharity(player); break;
+    case 'expense': drawCard(player, 'expense'); break;
+    case 'baby': drawCard(player, 'baby'); break;
+    default: G.phase = 'action'; renderGame();
+  }
+}
+
+function resolveFastTrackSpace(player, space) {
+  switch(space.type) {
+    case 'ft-dream':
+      checkDreamOrWin(player);
+      break;
+    case 'ft-big':
+      drawCard(player, 'big-ft');
+      break;
+    case 'ft-market':
+      drawCard(player, 'market');
+      break;
+    default:
+      G.phase = 'action'; renderGame();
+  }
+}
+
+function checkDreamOrWin(player) {
+  // Win condition: on fast track with passive income >= $50,000/month OR landed on dream
+  const passive = calcPassiveIncome(player);
+  if (passive >= 50000) {
+    winGame(player, 'Alcanzaste $50,000/mes en ingresos pasivos');
+    return;
+  }
+  // Give big deal opportunity
+  showModal({
+    type: 'event',
+    title: '⭐ Casilla Sueño',
+    desc: `${player.name}, estás en una casilla de sueño en la Pista Rápida! Tu sueño: "<em>${player.dream}</em>". Para ganar necesitas $50,000/mes en ingresos pasivos. Actualmente tienes $${passive.toLocaleString()}/mes.`,
+    details: [
+      { label: 'Ingreso Pasivo Actual', value: `$${passive.toLocaleString()}/mes` },
+      { label: 'Meta para Ganar', value: '$50,000/mes' },
+      { label: 'Falta', value: `$${(50000-passive).toLocaleString()}/mes` },
+    ],
+    actions: [
+      { label: '✓ Continuar', style: 'btn-primary', fn: () => { closeModal(); G.phase='action'; renderGame(); } }
+    ]
+  });
+}
+
+function doPayday(player) {
+  const cashflow = calcMonthlyPayday(player);
+  player.cash += cashflow;
+  if (player.cash < 0) {
+    // Take loan
+    const loan = Math.abs(player.cash) + 1000;
+    player.cash += loan;
+    addLiability(player, 'Préstamo Bancario', loan);
+    addLog(`⚠️ ${player.name} tomó préstamo de $${loan.toLocaleString()}`, 'expense');
+    showToast(`${player.name} tomó un préstamo de $${loan.toLocaleString()}`, 'error');
+  }
+  addLog(`💵 DÍA DE PAGO: ${player.name} recibe $${cashflow.toLocaleString()} (flujo neto)`, 'income');
+  showToast(`Día de Pago: +$${cashflow.toLocaleString()}`, 'success');
+
+  // Check freedom
+  if (isFreedFromRatRace(player) && !player.onFastTrack) {
+    setTimeout(() => escapeRatRace(player), 500);
+    return;
+  }
+  G.phase = 'action';
+  renderGame();
+}
+
+function escapeRatRace(player) {
+  player.onFastTrack = true;
+  player.ftPosition = 0;
+  addLog(`🎉 ${player.name} ESCAPÓ de la Carrera de la Rata y entró a la PISTA RÁPIDA!`, 'win');
+  showConfetti();
+  showModal({
+    type: 'win',
+    title: '🏆 ¡Escapaste de la Carrera de la Rata!',
+    desc: `<strong style="color:#f39c12">${player.name}</strong>, tus ingresos pasivos superan tus gastos. ¡Has entrado a la PISTA RÁPIDA! Ahora tu objetivo es acumular $50,000/mes en ingresos pasivos o cumplir tu sueño.`,
+    details: [
+      { label: 'Ingreso Pasivo', value: `$${calcPassiveIncome(player).toLocaleString()}/mes` },
+      { label: 'Gastos Totales', value: `$${calcTotalExpenses(player).toLocaleString()}/mes` },
+      { label: 'Tu Sueño', value: player.dream },
+    ],
+    actions: [
+      { label: '🚀 ¡A la Pista Rápida!', style: 'btn-primary', fn: () => { closeModal(); G.phase='action'; renderGame(); } }
+    ]
+  });
+}
+
+function winGame(player, reason) {
+  G.gameOver = true;
+  G.winner = player;
+  player.winner = true;
+  addLog(`🏆 ${player.name} GANÓ EL JUEGO: ${reason}`, 'win');
+  showConfetti();
+  showConfetti();
+  showModal({
+    type: 'win',
+    title: '🏆 ¡GANASTE! ¡Libertad Financiera!',
+    desc: `<strong style="color:#f39c12">${player.name}</strong> ha alcanzado la LIBERTAD FINANCIERA. ${reason}. ¡Tu sueño de "<em>${player.dream}</em>" se ha hecho realidad!`,
+    details: [
+      { label: 'Ingreso Pasivo', value: `$${calcPassiveIncome(player).toLocaleString()}/mes` },
+      { label: 'Efectivo', value: `$${player.cash.toLocaleString()}` },
+      { label: 'Activos', value: player.assets.length },
+    ],
+    actions: [
+      { label: '🎮 Nueva Partida', style: 'btn-primary', fn: () => { closeModal(); goToSetup(); } },
+      { label: '📊 Ver Estadísticas', style: 'btn-secondary', fn: () => { closeModal(); G.phase='action'; renderGame(); } }
+    ]
+  });
+}
+
+// ============================================================
+//  CARD DRAWING
+// ============================================================
+function drawCard(player, type) {
+  let deck, card;
+  switch(type) {
+    case 'small': deck = SMALL_DEALS; break;
+    case 'big': case 'big-ft': deck = BIG_DEALS; break;
+    case 'doodad': deck = DOODAD_CARDS; break;
+    case 'market': deck = MARKET_CARDS; break;
+    case 'expense': deck = EXPENSE_CARDS; break;
+    case 'baby': deck = BABY_CARDS; break;
+    default: deck = SMALL_DEALS;
+  }
+  card = deck[Math.floor(Math.random() * deck.length)];
+  G.activeCard = { ...card, deckType: type };
+
+  switch(type) {
+    case 'small': showSmallDealCard(player, card); break;
+    case 'big': case 'big-ft': showBigDealCard(player, card); break;
+    case 'doodad': showDoodadCard(player, card); break;
+    case 'market': showMarketCard(player, card); break;
+    case 'expense': showExpenseCard(player, card); break;
+    case 'baby': showBabyCard(player, card); break;
+  }
+}
+
+function showSmallDealCard(player, card) {
+  const canBuy = player.cash >= card.cost;
+  const details = [
+    { label: 'Costo / Entrada', value: `$${card.cost.toLocaleString()}` },
+    { label: 'Flujo Mensual', value: `+$${card.cashFlow.toLocaleString()}/mes` },
+    { label: 'ROI Anual', value: `${card.roi}%` },
+  ];
+  if (card.type === 'real-estate') details.push({ label: 'Precio de Lista', value: `$${card.sellPrice.toLocaleString()}` });
+
+  showModal({
+    type: 'small-deal',
+    title: card.title,
+    desc: card.desc,
+    details,
+    actions: [
+      { label: `💰 Comprar ($${card.cost.toLocaleString()})`, style: 'btn-green', disabled: !canBuy, fn: () => { buySmallDeal(player, card); closeModal(); } },
+      { label: 'Pasar', style: 'btn-secondary', fn: () => { closeModal(); G.phase='action'; addLog(`${player.name} pasó el trato: ${card.title}`, 'deal'); renderGame(); } }
+    ],
+    badge: 'small-deal',
+    badgeLabel: '🤝 Trato Pequeño'
+  });
+}
+
+function showBigDealCard(player, card) {
+  const canBuy = player.cash >= card.cost;
+  const details = [
+    { label: 'Entrada Requerida', value: `$${card.cost.toLocaleString()}` },
+    { label: 'Flujo Mensual', value: `+$${card.cashFlow.toLocaleString()}/mes` },
+    { label: 'ROI Anual', value: `${card.roi}%` },
+  ];
+  if (card.sellPrice) details.push({ label: 'Valor de Lista', value: `$${card.sellPrice.toLocaleString()}` });
+
+  showModal({
+    type: 'big-deal',
+    title: card.title,
+    desc: card.desc,
+    details,
+    actions: [
+      { label: `💎 Invertir ($${card.cost.toLocaleString()})`, style: 'btn-primary', disabled: !canBuy, fn: () => { buyBigDeal(player, card); closeModal(); } },
+      { label: 'Pasar', style: 'btn-secondary', fn: () => { closeModal(); G.phase='action'; addLog(`${player.name} pasó gran trato: ${card.title}`, 'deal'); renderGame(); } }
+    ],
+    badge: 'big-deal',
+    badgeLabel: '🏆 Trato Grande'
+  });
+}
+
+function showDoodadCard(player, card) {
+  const total = card.cost + (card.monthly || 0) * 12;
+  showModal({
+    type: 'doodad',
+    title: card.title,
+    desc: card.desc,
+    details: [
+      { label: 'Costo Inmediato', value: `$${card.cost.toLocaleString()}` },
+      { label: 'Gasto Mensual Adicional', value: `$${(card.monthly||0).toLocaleString()}/mes` },
+    ],
+    actions: [
+      { label: '😓 Pagar', style: 'btn-red', fn: () => { payDoodad(player, card); closeModal(); } }
+    ],
+    badge: 'doodad',
+    badgeLabel: '🛒 Gasto de Impulso'
+  });
+}
+
+function showMarketCard(player, card) {
+  G.marketEffects[card.condition] = card.multiplier;
+  addLog(`📊 MERCADO: ${card.news}`, 'event');
+
+  const actions = [
+    { label: '✓ Entendido', style: 'btn-secondary', fn: () => { closeModal(); checkMarketSellOpportunity(player, card); } }
+  ];
+
+  showModal({
+    type: 'market',
+    title: card.title,
+    desc: card.desc,
+    details: [
+      { label: 'Condición', value: card.condition },
+      { label: 'Efecto', value: `x${card.multiplier}` },
+      { label: 'Oportunidad de Venta', value: card.sellOpp ? 'Sí' : 'No aplica' },
+    ],
+    actions,
+    badge: 'market',
+    badgeLabel: '📊 Carta de Mercado'
+  });
+}
+
+function checkMarketSellOpportunity(player, card) {
+  const relevantAssets = player.assets.filter(a => {
+    if (card.condition === 'real-estate') return a.type === 'real-estate';
+    if (card.condition === 'stock') return a.type === 'stock';
+    if (card.condition === 'oil') return a.name && a.name.toLowerCase().includes('petrol');
+    if (card.condition === 'mining') return a.name && a.name.toLowerCase().includes('miner');
+    if (card.condition === 'business') return a.type === 'business';
+    return false;
+  });
+
+  if (card.sellOpp && relevantAssets.length > 0) {
+    const sellOptions = relevantAssets.map((a, idx) => {
+      const salePrice = a.sellPrice ? Math.round(a.sellPrice * card.multiplier) : 0;
+      return `<div style="margin:.3rem 0;padding:.5rem;background:var(--dark);border-radius:6px;">
+        <strong>${a.name}</strong><br>
+        <span style="color:var(--success)">Precio de venta: $${salePrice.toLocaleString()}</span>
+        <button class="btn btn-sm btn-green" style="margin-left:.5rem" onclick="sellAsset(${G.currentPlayerIndex},${idx},${salePrice})">Vender</button>
+      </div>`;
+    }).join('');
+
+    showModal({
+      type: 'market',
+      title: '💰 Oportunidad de Venta',
+      desc: `El mercado subió para ${card.condition}. ¿Deseas vender algún activo?`,
+      customContent: sellOptions,
+      actions: [
+        { label: 'No vender', style: 'btn-secondary', fn: () => { closeModal(); G.phase='action'; renderGame(); } }
+      ],
+      badge: 'market',
+      badgeLabel: '📊 Mercado Favorable'
+    });
+  } else {
+    G.phase = 'action';
+    renderGame();
+  }
+}
+
+function sellAsset(playerIdx, assetIdx, price) {
+  const player = G.players[playerIdx];
+  const asset = player.assets[assetIdx];
+  player.cash += price;
+  addLog(`💵 ${player.name} vendió <strong>${asset.name}</strong> por $${price.toLocaleString()}`, 'income');
+  player.assets.splice(assetIdx, 1);
+  updatePassiveIncome(player);
+  showToast(`Vendiste ${asset.name} por $${price.toLocaleString()}`, 'success');
+  closeModal();
+  G.phase = 'action';
+  renderGame();
+}
+
+function showExpenseCard(player, card) {
+  if (card.loseIncome) {
+    showModal({
+      type: 'event',
+      title: card.title,
+      desc: card.desc,
+      details: [{ label: 'Efecto', value: 'Pierdes 1 turno de ingreso de sueldo' }],
+      actions: [{ label: '😔 Aceptar', style: 'btn-secondary', fn: () => { closeModal(); loseIncome(player, card); } }],
+      badge: 'event',
+      badgeLabel: '⚠️ Gasto Inesperado'
+    });
+  } else {
+    showModal({
+      type: 'event',
+      title: card.title,
+      desc: card.desc,
+      details: [{ label: 'Costo', value: `$${card.cost.toLocaleString()}` }],
+      actions: [{ label: '💸 Pagar', style: 'btn-red', fn: () => { closeModal(); payExpense(player, card); } }],
+      badge: 'event',
+      badgeLabel: '⚠️ Gasto Inesperado'
+    });
+  }
+}
+
+function showBabyCard(player, card) {
+  showModal({
+    type: 'baby',
+    title: card.title,
+    desc: card.desc,
+    details: [
+      { label: 'Costo Mensual Adicional', value: `+$${card.childCost}/mes` },
+      { label: 'Total Hijos', value: player.children + 1 },
+    ],
+    actions: [
+      { label: '🍼 Bienvenido bebé', style: 'btn-primary', fn: () => { addBaby(player, card); closeModal(); } }
+    ],
+    badge: 'baby',
+    badgeLabel: '👶 Carta de Bebé'
+  });
+}
+
+// ============================================================
+//  ACTIONS
+// ============================================================
+function buySmallDeal(player, card) {
+  player.cash -= card.cost;
+  addAsset(player, card.title, card.cashFlow, card.type, card.sellPrice, card.cost);
+  addLog(`✅ ${player.name} compró: <strong>${card.title}</strong> (+$${card.cashFlow}/mes)`, 'deal');
+  showToast(`Compraste ${card.title}! +$${card.cashFlow}/mes`, 'success');
+  updatePassiveIncome(player);
+  if (isFreedFromRatRace(player) && !player.onFastTrack) {
+    setTimeout(() => escapeRatRace(player), 600);
+    G.phase = 'action';
+    renderGame();
+    return;
+  }
+  G.phase = 'action';
+  renderGame();
+}
+
+function buyBigDeal(player, card) {
+  player.cash -= card.cost;
+  addAsset(player, card.title, card.cashFlow, card.type, card.sellPrice, card.cost);
+  addLog(`💎 ${player.name} invirtió en: <strong>${card.title}</strong> (+$${card.cashFlow}/mes)`, 'deal');
+  showToast(`¡Gran inversión en ${card.title}! +$${card.cashFlow}/mes`, 'gold');
+  updatePassiveIncome(player);
+  if (isFreedFromRatRace(player) && !player.onFastTrack) {
+    setTimeout(() => escapeRatRace(player), 600);
+    G.phase = 'action';
+    renderGame();
+    return;
+  }
+  G.phase = 'action';
+  renderGame();
+}
+
+function payDoodad(player, card) {
+  player.cash -= card.cost;
+  if (card.monthly > 0) {
+    player.expenses.other += card.monthly;
+    addLiability(player, card.title, card.cost);
+  }
+  if (player.cash < 0) {
+    const loan = Math.abs(player.cash) + 500;
+    player.cash += loan;
+    addLiability(player, 'Préstamo por Gasto', loan);
+  }
+  addLog(`🛒 ${player.name} gastó $${card.cost.toLocaleString()} en: ${card.title}`, 'expense');
+  showToast(`Gasto: -$${card.cost.toLocaleString()}`, 'error');
+  G.phase = 'action';
+  renderGame();
+}
+
+function payExpense(player, card) {
+  player.cash -= card.cost;
+  if (player.cash < 0) {
+    const loan = Math.abs(player.cash) + 500;
+    player.cash += loan;
+    addLiability(player, 'Préstamo de Emergencia', loan);
+  }
+  addLog(`⚠️ ${player.name} pagó gasto inesperado: $${card.cost.toLocaleString()} (${card.title})`, 'expense');
+  showToast(`Gasto inesperado: -$${card.cost.toLocaleString()}`, 'error');
+  G.phase = 'action';
+  renderGame();
+}
+
+function loseIncome(player, card) {
+  player.skipTurns = 1;
+  addLog(`😔 ${player.name} pierde ingreso este período (${card.title})`, 'expense');
+  G.phase = 'action';
+  renderGame();
+}
+
+function addBaby(player, card) {
+  player.children++;
+  player.expenses.children = (player.expenses.children || 0) + card.childCost;
+  addLog(`👶 ${player.name} tiene nuevo bebé! Gastos +$${card.childCost}/mes`, 'event');
+  showToast(`¡Felicitaciones! Un bebé más. +$${card.childCost}/mes en gastos`, 'info');
+  G.phase = 'action';
+  renderGame();
+}
+
+function promptCharity(player) {
+  const donation = Math.round(player.cash * 0.1);
+  showModal({
+    type: 'charity',
+    title: '❤️ Casilla de Caridad',
+    desc: 'Tienes la oportunidad de donar a una causa benéfica. Donar el 10% de tu efectivo te da el beneficio de tirar 2 dados por los próximos 3 turnos.',
+    details: [
+      { label: 'Donación (10%)', value: `$${donation.toLocaleString()}` },
+      { label: 'Beneficio', value: 'Tirar 2 dados x3 turnos' },
+    ],
+    actions: [
+      { label: `❤️ Donar $${donation.toLocaleString()}`, style: 'btn-primary', fn: () => { doCharityDonation(player, donation); closeModal(); } },
+      { label: 'No donar', style: 'btn-secondary', fn: () => { closeModal(); G.phase='action'; renderGame(); } }
+    ],
+    badge: 'charity',
+    badgeLabel: '❤️ Caridad'
+  });
+}
+
+function doCharityDonation(player, amount) {
+  player.cash -= amount;
+  player.hasCharity = true;
+  addLog(`❤️ ${player.name} donó $${amount.toLocaleString()} a caridad`, 'event');
+  showToast(`Donación de $${amount.toLocaleString()}. ¡Buen karma!`, 'success');
+  G.phase = 'action';
+  renderGame();
+}
+
+function doCharity() {
+  const player = getCurrentPlayer();
+  const donation = Math.round(player.cash * 0.1);
+  doCharityDonation(player, donation);
+}
+
+// ============================================================
+//  ASSET / LIABILITY HELPERS
+// ============================================================
+function addAsset(player, name, cashFlow, type, sellPrice, cost) {
+  player.assets.push({ name, cashFlow, type, sellPrice, cost });
+}
+
+function addLiability(player, name, amount) {
+  player.liabilities.push({ name, amount });
+}
+
+// ============================================================
+//  TURN MANAGEMENT
+// ============================================================
+function endTurn() {
+  const p = getCurrentPlayer();
+  p.hasCharity = false;
+  G.phase = 'roll';
+
+  // Move to next active player
+  let next = (G.currentPlayerIndex + 1) % G.players.length;
+  let tries = 0;
+  while (G.players[next].bankrupt && tries < G.players.length) {
+    next = (next + 1) % G.players.length;
+    tries++;
+  }
+
+  if (next <= G.currentPlayerIndex) G.turn++;
+  G.currentPlayerIndex = next;
+
+  addLog(`👉 Turno de <strong>${getCurrentPlayer().name}</strong>`, 'move');
+  renderGame();
+  renderTokens();
+  switchTab('log');
+  showToast(`Turno de ${getCurrentPlayer().name}`, 'info');
+}
+
+function nextTurn() {
+  endTurn();
+}
+
+// ============================================================
+//  MODAL SYSTEM
+// ============================================================
+function showModal({ type, title, desc, details, actions, badge, badgeLabel, customContent }) {
+  const overlay = document.getElementById('modal-overlay');
+  const card = document.getElementById('modal-card');
+
+  card.className = `modal-card type-${type}`;
+
+  let html = '';
+  if (badge) html += `<span class="card-type-badge badge-${badge}">${badgeLabel || badge}</span>`;
+  html += `<h2>${title}</h2>`;
+  html += `<p class="card-desc">${desc}</p>`;
+
+  if (details && details.length > 0) {
+    html += `<div class="card-details">`;
+    details.forEach(d => {
+      html += `<div class="card-detail-row"><span class="card-detail-label">${d.label}</span><span class="card-detail-value">${d.value}</span></div>`;
+    });
+    html += `</div>`;
+  }
+
+  if (customContent) html += customContent;
+
+  if (actions && actions.length > 0) {
+    html += `<div class="modal-actions">`;
+    actions.forEach(a => {
+      html += `<button class="btn ${a.style}" ${a.disabled?'disabled':''} onclick="(${a.fn.toString()})()">${a.label}</button>`;
+    });
+    html += `</div>`;
+  }
+
+  card.innerHTML = html;
+  overlay.classList.remove('hidden');
+}
+
+function closeModal() {
+  document.getElementById('modal-overlay').classList.add('hidden');
+}
+
+// ============================================================
+//  LOG
+// ============================================================
+function addLog(msg, type = 'event') {
+  if (!G) return;
+  G.log.unshift({ msg, type, time: new Date().toLocaleTimeString() });
+  const logEl = document.getElementById('game-log');
+  if (!logEl) return;
+  const entry = document.createElement('div');
+  entry.className = `log-entry type-${type}`;
+  entry.innerHTML = `<div class="log-timestamp">${new Date().toLocaleTimeString()}</div>${msg}`;
+  logEl.insertBefore(entry, logEl.firstChild);
+  while (logEl.children.length > 60) logEl.removeChild(logEl.lastChild);
+}
+
+// ============================================================
+//  TOAST
+// ============================================================
+function showToast(msg, type = 'info') {
+  const container = document.getElementById('toast-container');
+  const toast = document.createElement('div');
+  toast.className = `toast ${type}`;
+  toast.textContent = msg;
+  container.appendChild(toast);
+  setTimeout(() => { toast.style.opacity = '0'; toast.style.transform = 'translateX(100%)'; toast.style.transition = 'all .3s'; setTimeout(() => toast.remove(), 300); }, 3000);
+}
+
+// ============================================================
+//  CONFETTI
+// ============================================================
+function showConfetti() {
+  const colors = ['#f39c12','#e74c3c','#2ecc71','#3498db','#9b59b6','#1abc9c'];
+  for (let i = 0; i < 60; i++) {
+    const c = document.createElement('div');
+    c.className = 'confetti-piece';
+    c.style.left = Math.random() * 100 + 'vw';
+    c.style.background = colors[Math.floor(Math.random() * colors.length)];
+    c.style.width = (6 + Math.random() * 10) + 'px';
+    c.style.height = (6 + Math.random() * 10) + 'px';
+    c.style.animationDuration = (2 + Math.random() * 3) + 's';
+    c.style.animationDelay = Math.random() * 1 + 's';
+    document.body.appendChild(c);
+    setTimeout(() => c.remove(), 5000);
+  }
+}
+
+// ============================================================
+//  TABS
+// ============================================================
+function switchTab(tab) {
+  document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+  document.querySelectorAll('.tab-content').forEach(c => c.classList.remove('active'));
+  document.querySelector(`.tab-btn[onclick="switchTab('${tab}')"]`)?.classList.add('active');
+  document.getElementById(`tab-${tab}`)?.classList.add('active');
+}
+
+// ============================================================
+//  FINANCIALS TOGGLE
+// ============================================================
+function toggleFinancials() {
+  const sr = document.getElementById('sidebar-right');
+  sr.classList.toggle('mobile-visible');
+  switchTab('finances');
+  renderFinancesPanel();
+}
+
+// ============================================================
+//  RULES
+// ============================================================
+const RULES_HTML = `
+<h3 style="color:var(--gold);margin-bottom:1rem">📖 Reglas del Juego</h3>
+<div style="line-height:1.7;font-size:.85rem;color:var(--text-muted)">
+<p><strong style="color:var(--text)">Objetivo:</strong> Lograr que tus <span style="color:#2ecc71">ingresos pasivos</span> superen tus <span style="color:#e74c3c">gastos totales</span> para escapar de la Carrera de la Rata y entrar a la Pista Rápida. Luego acumular $50,000/mes en ingresos pasivos para ganar.</p>
+<br>
+<p><strong style="color:var(--text)">Turno:</strong></p>
+<ul style="padding-left:1.2rem;margin:.5rem 0">
+  <li>Lanza los dados y mueve tu ficha</li>
+  <li>Resuelve la casilla donde caíste</li>
+  <li>Toma decisiones financieras</li>
+</ul>
+<br>
+<p><strong style="color:var(--text)">Casillas:</strong></p>
+<ul style="padding-left:1.2rem;margin:.5rem 0">
+  <li>💵 <strong>Día de Pago:</strong> Cobras sueldo + ingresos pasivos - gastos</li>
+  <li>🤝 <strong>Trato Pequeño:</strong> Oportunidades de inversión pequeñas</li>
+  <li>🏆 <strong>Trato Grande:</strong> Inversiones de alto impacto</li>
+  <li>🛒 <strong>Gasto de Impulso:</strong> Pierdes dinero (pasivos disfrazados)</li>
+  <li>📊 <strong>Mercado:</strong> Afecta el valor de tus activos</li>
+  <li>⚠️ <strong>Gasto Inesperado:</strong> Emergencias que debes pagar</li>
+  <li>👶 <strong>Bebé:</strong> Aumentan tus gastos mensuales</li>
+  <li>❤️ <strong>Caridad:</strong> Dona 10% y tira 2 dados por 3 turnos</li>
+</ul>
+<br>
+<p><strong style="color:var(--text)">Libertad Financiera:</strong></p>
+<p>Cuando tus ingresos pasivos ≥ gastos totales, escapas a la Pista Rápida. En la Pista Rápida, el objetivo es llegar a $50,000/mes de ingresos pasivos.</p>
+<br>
+<p><strong style="color:var(--text)">Quiebra:</strong> Si tu efectivo llega a negativo y no puedes tomar prestado, quedas en quiebra y sales del juego.</p>
+</div>
+`;
+
+function showRules() {
+  document.getElementById('modal-overlay').classList.remove('hidden');
+  document.getElementById('modal-card').className = 'modal-card type-event';
+  document.getElementById('modal-card').innerHTML = RULES_HTML + `<br><button class="btn btn-primary" onclick="closeModal()">✓ Entendido</button>`;
+}
+
+function showRulesInGame() {
+  document.getElementById('rules-content-tab').innerHTML = RULES_HTML;
+  switchTab('rules-tab');
+}
+
+// ============================================================
+//  QUIT
+// ============================================================
+function confirmQuit() {
+  if (confirm('¿Seguro que quieres salir? Se perderá el progreso de la partida.')) {
+    G = null;
+    showScreen('welcome');
+  }
+}
+
+// ============================================================
+//  SCREEN MANAGEMENT
+// ============================================================
+function showScreen(name) {
+  document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
+  document.getElementById(`screen-${name}`).classList.add('active');
+}
+
+// ============================================================
+//  WINDOW RESIZE — RERENDER TOKENS
+// ============================================================
+window.addEventListener('resize', () => { if (G) renderTokens(); });
+
+// On load
+document.addEventListener('DOMContentLoaded', () => {
+  renderSetupPlayers();
+});
+</script>
+</body>
+</html>
